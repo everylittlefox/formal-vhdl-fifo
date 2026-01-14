@@ -1,0 +1,15 @@
+[options]
+mode bmc
+depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+ghdl --std=08 addr_gen.vhd fifo.vhd fifo_spec.psl -e fifo
+prep -top fifo
+
+[files]
+./src/addr_gen.vhd
+./src/fifo.vhd
+./src/fifo_spec.psl

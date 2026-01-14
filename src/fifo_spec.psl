@@ -1,0 +1,6 @@
+vunit fifo_spec (fifo(rtl))
+{
+    default clock is rising_edge(clk);
+
+    assert never full;
+}
