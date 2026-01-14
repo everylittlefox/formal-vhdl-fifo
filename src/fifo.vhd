@@ -34,6 +34,7 @@ architecture rtl of fifo is
     signal wskip, rskip: std_logic;
     signal data_count_r: unsigned(4 downto 0);
 
+    signal waddr_en, raddr_en: std_logic;
     signal waddr, raddr: std_logic_vector(ADDR_WIDTH-1 downto 0);
     signal data_r: data_t;
 begin
@@ -51,13 +52,16 @@ begin
     -- end storage
 
     -- addr_gen for both write and read addresses
+    waddr_en <= wen or wskip;
+    raddr_en <= ren or rskip;
+
     waddr_gen: addr_gen
      generic map(
         WIDTH       => ADDR_WIDTH,
         MAX_DATA    => MAX_DATA
     )
      port map(
-        en      => (wen or wskip),
+        en      => waddr_en,
         clk     => clk,
         rst     => rst,
         addr    => waddr
@@ -69,7 +73,7 @@ begin
         MAX_DATA    => MAX_DATA
     )
      port map(
-        en      => (ren or rskip),
+        en      => raddr_en,
         clk     => clk,
         rst     => rst,
         addr    => raddr
