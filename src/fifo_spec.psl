@@ -2,5 +2,8 @@ vunit fifo_spec (fifo(rtl))
 {
     default clock is rising_edge(clk);
 
-    assert never full;
+    -- waddr and raddr are zero while reset is high
+    a_reset     : assert always rst -> (unsigned(waddr) = to_unsigned(0, 4)) and (unsigned(raddr) = to_unsigned(0, 4));
+    -- outputs are zero while reset is high
+    a_zero_out  : assert always rst -> (empty = '0') and (full = '0') and (unsigned(count) = to_unsigned(0, 5));
 }
