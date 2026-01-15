@@ -1,7 +1,7 @@
 vunit fifo_spec (fifo(rtl))
 {
     default clock is rising_edge(clk);
-    restrict { rst = '1'; (rst = '0')[+] };
+    assume rst = '1';
 
     signal addr_diff: unsigned(ADDR_WIDTH-1 downto 0);
     addr_diff <= unsigned(waddr) - unsigned(raddr) when
