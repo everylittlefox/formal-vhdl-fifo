@@ -1,9 +1,22 @@
+[tasks]
+basic bmc
+nofullskip prove
+cover
+basic cover : default
+
 [options]
+cover:
+mode cover
+--
+prove:
+mode prove
+--
+bmc:
 mode bmc
-depth 20
+--
 
 [engines]
-smtbmc z3
+smtbmc boolector
 
 [script]
 ghdl --std=08 addr_gen.vhd fifo.vhd fifo_spec.psl -e fifo

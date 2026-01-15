@@ -1,13 +1,51 @@
 vunit fifo_spec (fifo(rtl))
 {
     default clock is rising_edge(clk);
+    restrict { rst = '1'; (rst = '0')[+] };
+
+    signal addr_diff: unsigned(ADDR_WIDTH-1 downto 0);
+    addr_diff <= unsigned(waddr) - unsigned(raddr) when
+                unsigned(waddr) >= unsigned(raddr) else
+                resize(
+                    resize(unsigned(waddr), 5) + to_unsigned(MAX_DATA, 5) - resize(unsigned(raddr), 5),
+                    4);
+
+    w_nreset: cover { (unsigned(waddr) /= 0) or (unsigned(raddr) /= 0) };
 
     -- count never more than max
-    a_oflow     : assert always { rst='1'; rst='0' } |-> always (unsigned(count) <= to_unsigned(MAX_DATA, 5));
-    a_oflow2    : assert always { rst='1'; rst='0' } |-> always (unsigned(waddr) < to_unsigned(MAX_DATA, 5));
+    a_oflow     : assert always (unsigned(count) <= to_unsigned(MAX_DATA, 5));
+    a_oflow2    : assert always (unsigned(waddr) < to_unsigned(MAX_DATA, 5));
 
-    a_full      : assert always full -> unsigned(count) = to_unsigned(MAX_DATA, 5);
-    a_empty     : assert always empty -> unsigned(count) = to_unsigned(0, 5);
+    a_count_diff    : assert always (
+        (unsigned(count) = addr_diff) or
+        (
+            (unsigned(count) = to_unsigned(MAX_DATA, 5)) and
+            (addr_diff = to_unsigned(0, 5)))
+    );
+
+    a_counts    : assert always (
+        (unsigned(count) = to_unsigned(0, 5)) or
+        stable(count) or
+        (unsigned(count) = unsigned(prev(count)) + 1) or
+        (unsigned(count) = unsigned(prev(count)) - 1)
+    );
+
+    a_raddr     : assert always (
+        (unsigned(raddr) = to_unsigned(0, 5)) or
+        stable(raddr) or
+        (unsigned(raddr) = unsigned(prev(raddr)) + 1)
+    );
+
+    a_waddr     : assert always (
+        (unsigned(waddr) = to_unsigned(0, 5)) or
+        stable(waddr) or
+        (unsigned(waddr) = unsigned(prev(waddr)) + 1)
+    );
+
+    a_full      : assert always full -> (unsigned(count) = to_unsigned(MAX_DATA, 5));
+    w_full      : cover { (wen = '1') and (ren = '0') and (unsigned(count) = to_unsigned(MAX_DATA-1, 5)) };
+    a_empty     : assert always empty -> (unsigned(count) = to_unsigned(0, 5));
+    w_empty     : cover { (ren = '1') and (wen = '0') and (unsigned(count) = to_unsigned(1, 5)) };
 
     -- waddr and raddr are zero while reset is high
     a_reset     : assert always rst -> (unsigned(waddr) = to_unsigned(0, 4)) and (unsigned(raddr) = to_unsigned(0, 4));
