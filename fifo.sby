@@ -1,6 +1,6 @@
 [tasks]
 basic bmc
-nofullskip prove
+prove
 cover
 basic cover : default
 
